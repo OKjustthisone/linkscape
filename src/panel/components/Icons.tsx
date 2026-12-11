@@ -1,11 +1,32 @@
 /** 行内小图标（内联 SVG，随 currentColor 着色）。 */
 
-import { logoUrl } from '../../shared/ui-utils'
+import { useState } from 'react'
+import { logoUrls } from '../../shared/ui-utils'
 
+/**
+ * 品牌标识：使用 manifest 中声明的扩展图标，与浏览器工具栏保持一致。
+ * 图标文件加载失败时依次尝试其它候选，最终回退到字母标识，避免出现裂图。
+ */
 export function LogoMark(): JSX.Element {
+  const [sources] = useState(() => logoUrls())
+  const [index, setIndex] = useState(0)
+  const failed = index >= sources.length
+
   return (
-    <span className="ls-logo" aria-label="Linkscape">
-      <img className="ls-logo-image" src={logoUrl()} alt="" />
+    <span
+      className={`ls-logo ${failed ? '' : 'ls-logo-has-image'}`}
+      aria-label="Linkscape"
+    >
+      {failed ? (
+        <span aria-hidden="true">L</span>
+      ) : (
+        <img
+          className="ls-logo-image"
+          src={sources[index]}
+          alt=""
+          onError={() => setIndex((i) => i + 1)}
+        />
+      )}
     </span>
   )
 }

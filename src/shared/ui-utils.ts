@@ -32,19 +32,56 @@ export function faviconSources(url: string | undefined, size = 32): string[] {
   return sources.filter(Boolean)
 }
 
-/** Linkscape 图形标识地址，兼容根目录加载器与 dist 内部加载。 */
-export function logoUrl(): string {
+/** manifest 中声明的扩展图标路径，按尺寸从大到小排列。 */
+function manifestIconPaths(): string[] {
   try {
     const manifest = chrome.runtime.getManifest()
-    const iconPath =
-      (manifest.action?.default_icon as Record<string, string> | undefined)?.['128'] ??
-      'icons/icon128.png'
-    const slash = iconPath.lastIndexOf('/')
-    const directory = slash >= 0 ? iconPath.slice(0, slash + 1) : ''
-    return chrome.runtime.getURL(`${directory}linkscape-mark.png`)
+    const entries: { size: number; path: string }[] = []
+    const collect = (icons: Record<string, string> | undefined): void => {
+      if (!icons) return
+      for (const [size, path] of Object.entries(icons)) {
+        if (typeof path === 'string' && path) {
+          entries.push({ size: Number(size) || 0, path })
+        }
+      }
+    }
+    collect(manifest.action?.default_icon as Record<string, string> | undefined)
+    collect(manifest.icons as Record<string, string> | undefined)
+    entries.sort((a, b) => b.size - a.size)
+    return [...new Set(entries.map((entry) => entry.path))]
   } catch {
-    return ''
+    return []
   }
+}
+
+/**
+ * Linkscape 图形标识候选地址。
+ *
+ * 直接使用 manifest 中声明的工具栏图标，保证设置页、管理页、弹窗和面板
+ * 与浏览器工具栏显示的是同一个图标；用户替换图标后无需再同步品牌图。
+ */
+export function logoUrls(): string[] {
+  const urls: string[] = []
+  for (const path of manifestIconPaths()) {
+    try {
+      urls.push(chrome.runtime.getURL(path))
+    } catch {
+      /* 忽略非法路径 */
+    }
+  }
+  if (urls.length === 0) {
+    try {
+      urls.push(chrome.runtime.getURL('icons/icon128.png'))
+    } catch {
+      /* 忽略 */
+    }
+  }
+  return urls
+}
+
+/** 首选图形标识地址。 */
+export function logoUrl(): string {
+  return logoUrls()[0] ?? ''
 }
 
 /** 时间戳 -> 显示用日期。 */

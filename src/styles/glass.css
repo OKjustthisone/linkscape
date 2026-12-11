@@ -226,6 +226,11 @@ textarea {
   object-fit: contain;
   border-radius: inherit;
 }
+/* 使用扩展图标时不再叠加渐变底色，图标自身已带有圆角与配色。 */
+.ls-logo.ls-logo-has-image {
+  background: transparent;
+  box-shadow: none;
+}
 .ls-topbar .spacer {
   flex: 1;
 }
