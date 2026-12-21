@@ -230,10 +230,14 @@ Error generating stack: `+l.message+`
   object-fit: contain;\r
   border-radius: inherit;\r
 }\r
-/* 使用扩展图标时不再叠加渐变底色，图标自身已带有圆角与配色。 */\r
+/* 使用扩展图标时：不叠加渐变底色，显示区域保持正方形，避免圆角裁切图标。 */\r
 .ls-logo.ls-logo-has-image {\r
   background: transparent;\r
   box-shadow: none;\r
+  border-radius: 0;\r
+}\r
+.ls-logo.ls-logo-has-image .ls-logo-image {\r
+  border-radius: 0;\r
 }\r
 \r
 .ls-icon-btn {\r

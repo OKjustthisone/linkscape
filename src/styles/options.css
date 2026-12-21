@@ -20,6 +20,10 @@
   border-radius: 13px;
   font-size: 22px;
 }
+/* 显示扩展图标时用正方形区域，避免圆角裁掉图标内容。 */
+.opt-hero .ls-logo.ls-logo-has-image {
+  border-radius: 0;
+}
 .opt-hero h1 {
   margin: 0;
   font-size: 22px;

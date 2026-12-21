@@ -22,6 +22,10 @@ body {
   border-radius: 9px;
   font-size: 15px;
 }
+/* 显示扩展图标时用正方形区域，避免圆角裁掉图标内容。 */
+.pop-header .ls-logo.ls-logo-has-image {
+  border-radius: 0;
+}
 .pop-header h1 {
   margin: 0;
   font-size: 16px;

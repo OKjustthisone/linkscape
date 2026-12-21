@@ -191,10 +191,14 @@
   object-fit: contain;
   border-radius: inherit;
 }
-/* 使用扩展图标时不再叠加渐变底色，图标自身已带有圆角与配色。 */
+/* 使用扩展图标时：不叠加渐变底色，显示区域保持正方形，避免圆角裁切图标。 */
 .ls-logo.ls-logo-has-image {
   background: transparent;
   box-shadow: none;
+  border-radius: 0;
+}
+.ls-logo.ls-logo-has-image .ls-logo-image {
+  border-radius: 0;
 }
 
 .ls-icon-btn {
